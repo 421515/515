@@ -1,33 +1,1336 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My First Website</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>515</title>
+
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 650px;
-      margin: 60px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-      color: #222;
+    /* ============================================================
+       COLORS AND FONTS
+       Change the values here to change the whole look.
+       ============================================================ */
+    :root {
+      --background: #000000;      /* page background */
+      --panel: #1b1b1b;           /* listing boxes */
+      --panel-dark: #101010;      /* console and opened pages */
+      --text: #d6d6d6;            /* normal text */
+      --dim: #8a8a8a;             /* soft gray text */
+      --red: #ff2a2a;             /* links, titles, prices */
+      --red-dark: #9c0000;        /* menu lines */
+      --red-line: #6b0000;        /* menu separators */
+      --line: #2a2a2a;            /* box borders */
+      --boot: #ff3b3b;            /* loading screen text */
+      --sans: Arial, Helvetica, sans-serif;
+      --mono: "Courier New", Courier, ui-monospace, monospace;
+      --script: "Brush Script MT", "Segoe Script", "Comic Sans MS", cursive;
+      --sidebar-width: 210px;
     }
-    h1 { color: #0066cc; }
-    button {
-      background: #0066cc;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       1. LOCK SCREEN
+       ============================================================ */
+    .lock-screen {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lock-form {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      font-family: var(--mono);
+    }
+
+    .lock-label {
+      display: block;
+      margin-bottom: 22px;
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 6px 2px 10px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid #ffffff;
+      border-radius: 0;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 18px;
+      letter-spacing: 0.3em;
+      text-align: center;
+      outline: none;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lock-input::placeholder {
+      color: #444444;
+      letter-spacing: normal;
+      font-size: 13px;
+    }
+
+    /* Wrong password: the dots turn red, then the script clears them. */
+    .lock-input.is-wrong {
+      color: var(--red);
+      border-bottom-color: var(--red);
+    }
+
+    /* ============================================================
+       2. LOADING SCREEN
+       Red code, top left, many lines per second.
+       ============================================================ */
+    .boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      padding: 18px;
+      background: #000000;
+      font-family: var(--mono);
+      font-size: clamp(10px, 2.4vw, 12px);
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .boot-log {
+      height: 100%;
+      overflow: hidden;
+      color: var(--boot);
+    }
+
+    .boot-line { white-space: pre-wrap; word-break: break-word; }
+    .boot-line.is-cmd { color: #ff9a9a; }
+
+    .boot-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--boot);
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ============================================================
+       3. THE SITE
+       ============================================================ */
+    .site { min-height: 100vh; }
+
+    /* --- red header band with the name --- */
+    .masthead {
+      padding: 24px 20px 28px;
+      background: linear-gradient(180deg, #0f0000 0%, #4a0000 30%, #a00000 74%, #5f0000 100%);
+      border-bottom: 6px solid #000000;
+      text-align: center;
+      animation: masthead-in 1.6s ease-out both;
+    }
+
+    .masthead h1 {
+      display: inline-block;
+      margin: 0;
+      font-family: var(--script);
+      font-size: clamp(34px, 8vw, 56px);
+      font-style: italic;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      transform: scaleX(1.45);
+      color: #0d0000;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.15), 0 0 22px rgba(0, 0, 0, 0.45);
+      animation: title-in 2.2s ease-out both;
+    }
+
+    @keyframes masthead-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes title-in {
+      0%   { opacity: 0; filter: blur(9px); }
+      60%  { opacity: 1; filter: blur(2px); }
+      100% { opacity: 1; filter: blur(0); }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* --- left menu --- */
+    .sidebar {
+      padding: 18px 16px 40px;
+      background: #000000;
+      border-right: 1px solid #260000;
+    }
+
+    .nav-group {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--red-line);
+    }
+
+    .nav-group:first-child { padding-top: 0; }
+
+    .nav-group a {
+      display: block;
+      padding: 3px 0;
+      color: var(--red);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .nav-group a:hover { color: #ffffff; }
+
+    .nav-group a.is-active {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-label {
+      margin: 0 0 6px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* --- right side --- */
+    .content { padding: 14px 20px 48px; }
+
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: #ffffff;
+    }
+
+    .topnav .tag {
+      color: var(--dim);
+      letter-spacing: 0.06em;
+    }
+
+    .topnav .gold { color: var(--red); letter-spacing: 0.1em; }
+
+    /* --- search row --- */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      max-width: 460px;
+      margin-bottom: 20px;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      background: #151515;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .filter-input:focus { border-color: #3a3a3a; }
+
+    .btn {
+      padding: 7px 14px;
+      background: #1d1d1d;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
       cursor: pointer;
+    }
+
+    .btn:hover { background: #272727; color: #ffffff; }
+
+    .content-head {
+      margin: 0 0 16px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* --- listing cards ---
+       The grid is white, and the cards sit on it with a 1px gap.
+       The gap makes the straight white lines between the cards. */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1px;
+      background: #ffffff;
+      border: 1px solid #ffffff;
+    }
+
+    .grid.is-empty {
+      background: transparent;
+      border: 0;
+    }
+
+    .card {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      background: #131313;
+      border: 0;
+    }
+
+    .thumb {
+      flex: 0 0 92px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      background: #d9d3c5;
+      border-radius: 2px;
+      color: #8b8471;
+      font-size: 9px;
+      line-height: 1.3;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .thumb.has-image {
+      padding: 0;
+      background: #131313;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .card-body { min-width: 0; }
+
+    .card-title {
+      margin: 0;
       font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--red);
+    }
+
+    .card-price {
+      margin: 8px 0 10px;
+      font-size: 13px;
+      color: var(--red);
+    }
+
+    .bullets {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    .bullets li { margin-bottom: 2px; }
+
+    .card-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--red);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .card-link:hover { color: #ffffff; }
+
+    /* --- opened page --- */
+    .page-view {
+      margin: 0 0 24px;
+      padding: 20px;
+      background: var(--panel-dark);
+      border: 1px solid var(--line);
+    }
+
+    .page-view h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--red);
+    }
+
+    .page-view .page-url {
+      margin: 0 0 14px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .page-view p { margin: 0 0 10px; font-size: 13px; }
+
+    .page-view .back {
+      margin-top: 8px;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--red);
+      font-family: inherit;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* --- console --- */
+    .terminal {
+      margin-top: 34px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .term-hint {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .term-log {
+      min-height: 100px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--panel-dark);
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-line { margin: 0 0 3px; }
+    .term-line.is-dim { color: var(--dim); }
+    .term-line.is-ok { color: #ffffff; }
+    .term-line.is-err { color: var(--red); }
+
+    .term-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--panel-dark);
+      border: 1px solid var(--line);
+    }
+
+    .term-form:focus-within { border-color: #3a3a3a; }
+
+    .term-prompt {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .term-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 12px;
+      caret-color: #ffffff;
+    }
+
+    .site-footer {
+      margin-top: 34px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      line-height: 1.8;
+      color: var(--dim);
+      white-space: pre-line;
+    }
+
+    /* ============================================================
+       4. SMALL SCREENS
+       ============================================================ */
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+
+      .sidebar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        padding: 14px 16px;
+        border-right: 0;
+        border-bottom: 1px solid #260000;
+      }
+
+      .nav-group {
+        padding: 6px 0;
+        border-bottom: 0;
+      }
+
+      .content { padding: 14px 16px 40px; }
+
+      .card { flex-direction: column; }
+      .thumb { flex: none; width: 100%; height: 92px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .masthead,
+      .masthead h1,
+      .boot-cursor { animation: none; }
     }
   </style>
 </head>
+
 <body>
-  <h1>Hello, World!</h1>
-  <p>This is my first custom-coded website.</p>
-  <button onclick="alert('It works!')">Click Me</button>
+  <!-- ============================================================
+       1. LOCK SCREEN
+       ============================================================ -->
+  <section class="lock-screen" id="lock-screen">
+    <form class="lock-form" id="lock-form" novalidate>
+      <label class="lock-label" for="password">Enter password</label>
+
+      <input
+        class="lock-input"
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        spellcheck="false"
+        placeholder="type here"
+        autofocus
+      />
+    </form>
+  </section>
+
+  <!-- ============================================================
+       2. LOADING SCREEN
+       ============================================================ -->
+  <section class="boot-screen" id="boot-screen" aria-hidden="true" hidden>
+    <div class="boot-log" id="boot-log"></div>
+  </section>
+
+  <!-- ============================================================
+       3. THE SITE
+       ============================================================ -->
+  <div class="site" id="site" hidden>
+    <header class="masthead">
+      <h1 id="masthead-name">515</h1>
+    </header>
+
+    <div class="layout">
+      <!-- ========== EDIT THE MENU HERE ==========
+           Each link has data-view:
+           "cat"    = show one category (data-cat says which)
+           "panel"  = show a text page (data-panel says which) -->
+      <nav class="sidebar" id="sidebar" aria-label="Menu">
+        <div class="nav-group">
+          <a href="#" data-view="panel" data-panel="account">My Account</a>
+          <a href="#" data-view="panel" data-panel="order">Place an order</a>
+        </div>
+
+        <div class="nav-group">
+          <a href="#" data-view="cat" data-cat="fraud">Fraud</a>
+          <a href="#" data-view="cat" data-cat="particles">Particles</a>
+          <a href="#" data-view="cat" data-cat="weapons">Weapons</a>
+          <a href="#" data-view="cat" data-cat="counterfeits">Counterfeits</a>
+          <a href="#" data-view="cat" data-cat="misc">Miscellaneous</a>
+        </div>
+
+        <div class="nav-group">
+          <a href="#" data-view="panel" data-panel="vendors">Vendors</a>
+          <a href="#" data-view="panel" data-panel="about">About</a>
+          <a href="#" data-view="cat" data-cat="lottery">Lottery</a>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-label">All listings</p>
+          <a href="#" data-view="all" class="is-active">Everything (6)</a>
+        </div>
+      </nav>
+
+      <div class="content">
+        <!-- ========== EDIT THE TOP BAR HERE ========== -->
+        <nav class="topnav" aria-label="Small links">
+          <span class="tag">Currencies</span>
+          <a href="#">EUR</a>
+          <a href="#">GBP</a>
+          <a href="#">USD</a>
+          <a href="#">Other</a>
+          <span class="gold">JEWELLERY</span>
+          <span class="gold">METALS</span>
+        </nav>
+
+        <form class="filter-bar" id="filter-form">
+          <label class="sr-only" for="filter-input">Search listings</label>
+          <input
+            class="filter-input"
+            id="filter-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="search listings..."
+          />
+          <button class="btn" type="submit">Search</button>
+        </form>
+
+        <p class="content-head" id="content-head">All listings</p>
+
+        <section class="page-view" id="page-view" hidden></section>
+
+        <section class="grid" id="listing-grid"></section>
+
+        <footer class="site-footer" id="site-footer"></footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       CHANGE EVERYTHING HERE
+
+       This block holds the password, the loading screen and the
+       text of the site. Edit a value between the quote marks.
+       Keep the quote marks and the commas.
+       ============================================================ */
+    var CONFIG = {
+      /* --- the password --- */
+      password: "4215150098998070",
+
+      /* --- the loading screen --- */
+      loadingMin: 1500,        // shortest time, in milliseconds (1000 = 1 second)
+      loadingMax: 4000,        // longest time, in milliseconds
+      lineWidthMin: 90,        // shortest line, in characters (bigger = wider)
+      lineWidthMax: 165,       // longest line, in characters
+      typeSpeed: 4,            // milliseconds for each typed character (bigger = slower)
+
+      /* Every line of the loading screen is random. It mixes these
+         words and paths with random hex codes and scrap characters.
+         Add your own words and paths here. */
+      bootWords: [
+        "connect", "mount", "read", "write", "scan", "route", "parse",
+        "index", "fetch", "copy", "verify", "lock", "trace", "hash",
+        "token", "node", "mirror", "stream", "buffer", "probe"
+      ],
+      bootPaths: [
+        "/vault/listings", "/srv/mirror", "/etc/hosts", "/var/log/515.log",
+        "/home/guest/.keys", "/opt/relay", "/tmp/session", "/dev/null"
+      ],
+
+      /* --- the site text --- */
+      siteName: "515",
+      terminalPrompt: "guest@515:~$",
+      footer: "515 // a prank page. nothing here is real and nothing can be bought.\nno database, no accounts, no orders. made for fun."
+    };
+
+    /* ============================================================
+       THE LISTINGS
+       ============================================================ */
+    var LISTINGS = [
+      {
+        name: "Fake Money",
+        cat: "counterfeits",
+	image: "images/money.jpg",
+        price: "200 USD  (100 x 20 notes)  —  70.00 USD",
+        bullets: [
+          "Printed at home, on good paper",
+          "Every note says PROP",
+          "It is paper. It is not money.",
+        ],
+        body: [
+          "**FAKE MONEY** IF YOU GET CAUGHT USING FAKE MONEY NOT MY PROBLEM",
+          "NO REFUND"
+        ]
+      },
+      {
+        name: "Fake ID (custom)",
+        cat: "fraud",
+	image: "images/idfake.jpg",
+        price: "1 card  —  45.00 USD",
+        bullets: [
+          "Name: John Doe",
+          "Address: some street, some city",
+          "Valid",
+          "Laminated by hand"
+        ],
+        body: [
+          "A plastic card with a picture of a person who does not exist.",
+          "Might work.",
+	  "*NO REFUND*",
+        ]
+      },
+      {
+        name: "Very Expensive Sand",
+        cat: "particles",
+	image: "images/sand.jpg",
+        price: "50 grams  —  25.00 USD",
+        bullets: [
+          "Fine grain, from a real beach",
+          "Sold by weight",
+          "Not for consume",
+          "It is rich sand"
+        ],
+        body: [
+          "A small bag of sand.",
+          "Bigger packs on 515.com"
+        ]
+      },
+      {
+        name: "RPG (AMMUNITION NOT INCLUDED)",
+        cat: "weapons",
+	image: "images/rp.jpg",
+        price: "RPG —  8.00 USD",
+        bullets: [
+          "Light. Very light.",
+          "Slightly bent",
+          "No edge",
+          "For safety purposes only"
+        ],
+        body: [
+          "Made from America",
+          "2006"
+        ]
+      },
+      {
+        name: "Slightly Used Router",
+        cat: "misc",
+	image: "images/router.jpg",
+        price: "1 router  —  20.00 USD",
+        bullets: [
+          "Works sometimes",
+          "Makes a sound at night",
+          "Two lights",
+          "No refunds"
+        ],
+        body: [
+          "An old router that reboots when nobody touches it.",
+          "It is old. No refund if it breaks."
+        ]
+      },
+      {
+        name: "Lottery Ticket (Cheaper)",
+        cat: "lottery",
+	image: "images/lotto.jpg",
+        price: "1 ticket  —  0.50 USD",
+        bullets: [
+          "One ticket",
+          "No Refund"
+        ],
+        body: [
+          "The numbers are printed on the back."
+        ]
+      }
+    ];
+
+    /* Text pages from the menu. */
+    var PANELS = {
+      account: {
+        title: "My Account",
+        url: "515/account",
+        body: [
+          "You are not logged in. There are no accounts on this mirror.",
+          "No database, no users, no memory. Close the tab and you are gone."
+        ]
+      },
+      order: {
+        title: "Place an order",
+        url: "515/order",
+        body: [
+          "Orders are closed. Opening back on Jan-16"
+        ]
+      },
+      vendors: {
+        title: "Vendors",
+        url: "515/vendors",
+        body: [
+          "3 vendors. Closed until Jan-16"
+        ]
+      },
+      about: {
+        title: "About 515",
+        url: "515/about",
+        body: [
+          "515 is a sub page for 515.com",
+          "Online marketplace better than Ebay.",
+	  "Any questions on the products? Contact on 515.com"
+        ]
+      }
+    };
+
+    /* Files that the console can show with "cat". */
+    var FILES = {
+      "readme.txt": "README // this mirror is a copy of a copy. nothing here is real. type help for commands.",
+      "about.txt": "515 // a prank page. no accounts, no orders, no payments. every listing is made up.",
+      "listings.txt": "6 entries: prop money, fake id, sand, cardboard sword, router, lost ticket."
+    };
+
+    /* ============================================================
+       ELEMENTS
+       ============================================================ */
+    var lockScreen = document.getElementById("lock-screen");
+    var lockForm = document.getElementById("lock-form");
+    var passwordInput = document.getElementById("password");
+
+    var bootScreen = document.getElementById("boot-screen");
+    var bootLog = document.getElementById("boot-log");
+
+    var site = document.getElementById("site");
+    var mastheadName = document.getElementById("masthead-name");
+    var sidebar = document.getElementById("sidebar");
+    var filterForm = document.getElementById("filter-form");
+    var filterInput = document.getElementById("filter-input");
+    var contentHead = document.getElementById("content-head");
+    var listingGrid = document.getElementById("listing-grid");
+    var pageView = document.getElementById("page-view");
+    var termLog = document.getElementById("term-log");
+    var termForm = document.getElementById("term-form");
+    var termInput = document.getElementById("term-input");
+    var termPrompt = document.getElementById("term-prompt");
+    var siteFooter = document.getElementById("site-footer");
+
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var bootInterval = null;
+    var bootTimeout = null;
+
+    /* ============================================================
+       CONFIG TEXT
+       ============================================================ */
+    function applyConfig() {
+      document.title = CONFIG.siteName;
+      mastheadName.textContent = CONFIG.siteName;
+      termPrompt.textContent = CONFIG.terminalPrompt;
+      siteFooter.textContent = CONFIG.footer;
+    }
+
+    /* ============================================================
+       LOCK SCREEN
+       ============================================================ */
+    lockForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      if (passwordInput.value === CONFIG.password) {
+        passwordInput.value = "";
+        startBoot();
+        return;
+      }
+
+      // Wrong password: the dots turn red, then they clear.
+      passwordInput.classList.remove("is-wrong");
+      void passwordInput.offsetWidth;
+      passwordInput.classList.add("is-wrong");
+
+      window.setTimeout(function () {
+        passwordInput.value = "";
+        passwordInput.classList.remove("is-wrong");
+        passwordInput.focus();
+      }, 550);
+    });
+
+    /* ============================================================
+       LOADING SCREEN
+       Many red lines, top left. Time is random each time.
+       ============================================================ */
+    var HEX_DIGITS = "0123456789ABCDEF";
+    var SCRAP = "$#@%&*<>[]{}/\\|_=+-~^:;,.?!";
+
+    function randomNumber(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomHex(length) {
+      var out = "";
+      for (var i = 0; i < length; i++) {
+        out += HEX_DIGITS.charAt(randomNumber(0, 15));
+      }
+      return out;
+    }
+
+    function pickOne(list) {
+      return list[randomNumber(0, list.length - 1)];
+    }
+
+    function randomScrap(length) {
+      var out = "";
+      for (var i = 0; i < length; i++) {
+        out += SCRAP.charAt(randomNumber(0, SCRAP.length - 1));
+      }
+      return out;
+    }
+
+    /* One random line of the loading screen. */
+    /* One short piece of code. */
+    function codePiece() {
+      var roll = Math.random();
+      var word = pickOne(CONFIG.bootWords);
+      var path = pickOne(CONFIG.bootPaths);
+
+      if (roll < 0.16) {
+        return "$ " + word + " " + path;
+      }
+      if (roll < 0.32) {
+        return "  " + word + " " + path + "  ok";
+      }
+      if (roll < 0.48) {
+        return "0x" + randomHex(6) + "  " + randomHex(4) + " " + randomHex(4) + " " + randomHex(4);
+      }
+      if (roll < 0.60) {
+        return "[" + new Date().toTimeString().slice(0, 8) + "] " + word + " " + randomHex(8);
+      }
+      if (roll < 0.72) {
+        return "GET " + path + " 200  " + randomNumber(120, 9800) + "b  " + randomHex(4);
+      }
+      if (roll < 0.82) {
+        return "resolve " + randomNumber(10, 240) + "." + randomNumber(0, 255) + "." +
+          randomNumber(0, 255) + "." + randomNumber(1, 254) + ":" + randomNumber(20, 65000);
+      }
+      if (roll < 0.92) {
+        return "  #" + randomHex(28) + " " + word;
+      }
+      return "  " + randomScrap(randomNumber(6, 26));
+    }
+
+    /* One long line that reaches across the screen. */
+    function longCodeLine() {
+      var target = randomNumber(CONFIG.lineWidthMin, CONFIG.lineWidthMax);
+      var text = "";
+      while (text.length < target) {
+        text += codePiece() + "  ";
+      }
+      return text.slice(0, target);
+    }
+
+    function makeBootLine(text) {
+      var line = document.createElement("div");
+      line.className = "boot-line" + (text.indexOf("$") === 0 ? " is-cmd" : "");
+      line.textContent = text;
+      return line;
+    }
+
+    function trimBootLog() {
+      while (bootLog.children.length > 220) {
+        bootLog.removeChild(bootLog.firstChild);
+      }
+      bootLog.scrollTop = bootLog.scrollHeight;
+    }
+
+    function startBoot() {
+      lockScreen.hidden = true;
+      bootScreen.hidden = false;
+      bootLog.textContent = "";
+
+      if (reduceMotion) {
+        finishBoot();
+        return;
+      }
+
+      // 1. Fill the whole screen with finished lines at once.
+      var rows = Math.ceil(window.innerHeight / 18) + 4;
+      for (var i = 0; i < rows; i++) {
+        bootLog.appendChild(makeBootLine(longCodeLine()));
+      }
+      bootLog.scrollTop = bootLog.scrollHeight;
+
+      // 2. Then keep typing new lines, one letter at a time.
+      var currentLine = null;
+      var typed = "";
+      var remaining = "";
+
+      bootInterval = window.setInterval(function () {
+        if (!remaining) {
+          var text = longCodeLine();
+          currentLine = makeBootLine(text);
+          bootLog.appendChild(currentLine);
+          typed = "";
+          remaining = text;
+          trimBootLog();
+        }
+
+        typed += remaining.charAt(0);
+        remaining = remaining.slice(1);
+        currentLine.textContent = typed;
+        bootLog.scrollTop = bootLog.scrollHeight;
+      }, CONFIG.typeSpeed);
+
+      var duration = CONFIG.loadingMin + Math.random() * (CONFIG.loadingMax - CONFIG.loadingMin);
+      bootTimeout = window.setTimeout(finishBoot, duration);
+    }
+
+    function finishBoot() {
+      if (bootInterval) {
+        window.clearInterval(bootInterval);
+        bootInterval = null;
+      }
+      if (bootTimeout) {
+        window.clearTimeout(bootTimeout);
+        bootTimeout = null;
+      }
+      bootScreen.hidden = true;
+      site.hidden = false;
+      window.scrollTo(0, 0);
+
+      addTermLine("connection established. welcome, guest.", "is-ok");
+      addTermLine("type help and press Enter.", "is-dim");
+    }
+
+    /* ============================================================
+       LISTINGS ON THE PAGE
+       ============================================================ */
+    function showListings(category, label, searchText) {
+      listingGrid.textContent = "";
+      pageView.hidden = true;
+      pageView.textContent = "";
+
+      var items = LISTINGS.filter(function (item) {
+        var matchCategory = category === "all" || item.cat === category;
+        var needle = (searchText || "").trim().toLowerCase();
+        var matchSearch = !needle ||
+          item.name.toLowerCase().indexOf(needle) !== -1 ||
+          item.cat.toLowerCase().indexOf(needle) !== -1 ||
+          item.body.join(" ").toLowerCase().indexOf(needle) !== -1;
+        return matchCategory && matchSearch;
+      });
+
+      contentHead.textContent = label + " (" + items.length + ")";
+      listingGrid.classList.toggle("is-empty", items.length === 0);
+
+      if (items.length === 0) {
+        var empty = document.createElement("p");
+        empty.className = "term-hint";
+        empty.textContent = "Nothing here. The web is small.";
+        listingGrid.appendChild(empty);
+        return;
+      }
+
+      items.forEach(function (item) {
+        listingGrid.appendChild(makeCard(item));
+      });
+    }
+
+    function makeCard(item) {
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var thumb = document.createElement("div");
+      thumb.className = "thumb";
+
+      if (item.image) {
+        thumb.classList.add("has-image");
+        var picture = document.createElement("img");
+        picture.src = item.image;
+        picture.alt = item.name;
+        picture.loading = "lazy";
+        thumb.appendChild(picture);
+      } else {
+        thumb.textContent = "PHOTO";
+      }
+
+
+
+      var body = document.createElement("div");
+      body.className = "card-body";
+
+      var title = document.createElement("h2");
+      title.className = "card-title";
+      title.textContent = item.name;
+
+      var price = document.createElement("p");
+      price.className = "card-price";
+      price.textContent = item.price;
+
+      var bullets = document.createElement("ul");
+      bullets.className = "bullets";
+      item.bullets.forEach(function (text) {
+        var li = document.createElement("li");
+        li.textContent = text;
+        bullets.appendChild(li);
+      });
+
+      var link = document.createElement("button");
+      link.type = "button";
+      link.className = "card-link";
+      link.textContent = "[ open listing ]";
+      link.addEventListener("click", function () {
+        openListing(item);
+      });
+
+      body.appendChild(title);
+      body.appendChild(price);
+      body.appendChild(bullets);
+      body.appendChild(link);
+
+      card.appendChild(thumb);
+      card.appendChild(body);
+      return card;
+    }
+
+    function openListing(item) {
+      pageView.textContent = "";
+      pageView.hidden = false;
+
+      var title = document.createElement("h2");
+      title.textContent = item.name;
+
+      var url = document.createElement("p");
+      url.className = "page-url";
+      url.textContent = "515/listings/" + item.cat + "/" + item.name.toLowerCase().replace(/\s+/g, "-");
+
+      var price = document.createElement("p");
+      price.textContent = item.price;
+
+      pageView.appendChild(title);
+      pageView.appendChild(url);
+      pageView.appendChild(price);
+
+      item.body.forEach(function (text) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        pageView.appendChild(paragraph);
+      });
+
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "back";
+      back.textContent = "[ back to listings ]";
+      back.addEventListener("click", function () {
+        pageView.hidden = true;
+        pageView.textContent = "";
+      });
+      pageView.appendChild(back);
+
+      pageView.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+
+    function showPanel(key) {
+      var panel = PANELS[key];
+      if (!panel) {
+        return;
+      }
+      pageView.textContent = "";
+      pageView.hidden = false;
+
+      var title = document.createElement("h2");
+      title.textContent = panel.title;
+
+      var url = document.createElement("p");
+      url.className = "page-url";
+      url.textContent = panel.url;
+
+      pageView.appendChild(title);
+      pageView.appendChild(url);
+
+      panel.body.forEach(function (text) {
+        var paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        pageView.appendChild(paragraph);
+      });
+
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "back";
+      back.textContent = "[ close ]";
+      back.addEventListener("click", function () {
+        pageView.hidden = true;
+        pageView.textContent = "";
+      });
+      pageView.appendChild(back);
+    }
+
+    /* ============================================================
+       MENU AND SEARCH
+       ============================================================ */
+    sidebar.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      if (!link) {
+        return;
+      }
+      event.preventDefault();
+
+      sidebar.querySelectorAll("a").forEach(function (item) {
+        item.classList.remove("is-active");
+      });
+      link.classList.add("is-active");
+
+      var view = link.getAttribute("data-view");
+
+      if (view === "panel") {
+        pageView.hidden = true;
+        showPanel(link.getAttribute("data-panel"));
+      } else if (view === "cat") {
+        var cat = link.getAttribute("data-cat");
+        filterInput.value = "";
+        showListings(cat, link.textContent.trim(), "");
+      } else {
+        filterInput.value = "";
+        showListings("all", "All listings", "");
+      }
+    });
+
+    filterForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var text = filterInput.value.trim();
+      contentHead.textContent = text ? "Results for \"" + text + "\"" : "All listings";
+      showListings("all", text ? "Results for \"" + text + "\"" : "All listings", text);
+    });
+
+    /* ============================================================
+       CONSOLE
+       ============================================================ */
+    function addTermLine(text, className) {
+      var line = document.createElement("p");
+      line.className = "term-line" + (className ? " " + className : "");
+      line.textContent = text;
+      termLog.appendChild(line);
+      termLog.scrollTop = termLog.scrollHeight;
+    }
+
+    var COMMANDS = [
+      "help              show this list",
+      "ls                list files",
+      "cat <file>        show a file, e.g. cat readme.txt",
+      "search <words>    search the listings",
+      "open <number>     open a listing by number",
+      "whoami            who you are here",
+      "date              current date",
+      "clear             empty this screen",
+      "logout            lock the site again"
+    ];
+
+    function runCommand(raw) {
+      var line = raw.trim();
+      addTermLine(CONFIG.terminalPrompt + " " + line, "is-dim");
+
+      if (!line) {
+        return;
+      }
+
+      var parts = line.split(" ");
+      var command = parts[0].toLowerCase();
+      var rest = line.slice(parts[0].length).trim();
+
+      if (command === "help") {
+        addTermLine("commands:", "is-ok");
+        COMMANDS.forEach(function (entry) {
+          addTermLine("  " + entry);
+        });
+      } else if (command === "ls") {
+        addTermLine(Object.keys(FILES).join("   "));
+      } else if (command === "cat") {
+        var name = rest.toLowerCase();
+        if (!name) {
+          addTermLine("usage: cat <file>", "is-err");
+        } else if (FILES[name]) {
+          addTermLine(FILES[name]);
+        } else {
+          addTermLine("cat: " + name + ": no such file", "is-err");
+        }
+      } else if (command === "search") {
+        if (!rest) {
+          addTermLine("usage: search <words>", "is-err");
+        } else {
+          filterInput.value = rest;
+          showListings("all", "Results for \"" + rest + "\"", rest);
+          addTermLine("searched for \"" + rest + "\". results are above.", "is-ok");
+          listingGrid.scrollIntoView({ block: "start" });
+        }
+      } else if (command === "open") {
+        var number = parseInt(rest, 10);
+        if (isNaN(number) || number < 1 || number > LISTINGS.length) {
+          addTermLine("usage: open 1-" + LISTINGS.length, "is-err");
+        } else {
+          openListing(LISTINGS[number - 1]);
+          addTermLine("opened: " + LISTINGS[number - 1].name, "is-ok");
+        }
+      } else if (command === "whoami") {
+        addTermLine("guest. not logged in. nothing here is real.");
+      } else if (command === "date") {
+        addTermLine(new Date().toString());
+      } else if (command === "clear") {
+        termLog.textContent = "";
+      } else if (command === "logout" || command === "exit") {
+        addTermLine("closing connection...", "is-ok");
+        window.setTimeout(logout, 500);
+      } else if (command === "42" || command === "secret") {
+        addTermLine("the answer is the same as the password. do not write it down.", "is-ok");
+      } else {
+        addTermLine("command not found: " + command + ". type help.", "is-err");
+      }
+    }
+
+    termForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = termInput.value;
+      termInput.value = "";
+      runCommand(value);
+    });
+
+    function logout() {
+      site.hidden = true;
+      bootScreen.hidden = true;
+      lockScreen.hidden = false;
+      passwordInput.value = "";
+      pageView.hidden = true;
+      pageView.textContent = "";
+      termLog.textContent = "";
+      bootLog.textContent = "";
+      filterInput.value = "";
+      window.scrollTo(0, 0);
+      passwordInput.focus();
+    }
+
+    /* ============================================================
+       START
+       ============================================================ */
+    applyConfig();
+    showListings("all", "All listings", "");
+    passwordInput.focus();
+  </script>
 </body>
 </html>
